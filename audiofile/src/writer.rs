@@ -84,9 +84,6 @@ impl Writer {
 
         encoder.set_rate(out_sample_rate as i32);
         encoder.set_channel_layout(codec_channel_layout);
-        {
-            encoder.set_channels(codec_channel_layout.channels());
-        }
 
         for fmt in codec.formats().expect("unknown supported formats") {
             println!("Codec {} ({}) supported format : {}", codec.name(), codec.description(), fmt.name());
@@ -118,7 +115,8 @@ impl Writer {
     }
 
     pub fn write_header(&mut self) -> Result<(), failure::Error> {
-        self.output.write_header().map_err(|e| failure::err_msg(format!("{}", e)))
+        let _ = self.output.write_header()?;
+        Ok(())
     }
 
     pub fn write_samples(&mut self, channels: &Vec<Vec<f32>>, nb_samples_per_channel: usize,) -> Result<(), failure::Error> {
