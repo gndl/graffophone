@@ -7,7 +7,7 @@ if host_machine.system() == 'linux'
     desktop_conf = configuration_data()
     desktop_conf.set('APP_ID', application_id)
     configure_file(
-        input: '@0@.desktop.in'.format(base_id),
+        input: '@0@.desktop.in.in'.format(base_id),
         output: '@0@.desktop'.format(application_id),
         configuration: desktop_conf,
         install: true,

@@ -1,0 +1,9 @@
+data/the.daf.graffophone.desktop.in.in
+src/application_view.rs
+src/settings.rs
+src/talkers_list_view.rs
+src/ui/general_settings.rs
+src/ui/session_settings.rs
+src/ui/session_saving_dialog.rs
+src/ui/session_opening_dialog.rs
+src/ui/bounded_float_entry.rs

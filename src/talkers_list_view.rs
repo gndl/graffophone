@@ -5,6 +5,8 @@ use gtk::prelude::WidgetExt;
 use gtk::prelude::*;
 use gtk::Widget;
 
+use gettextrs::gettext;
+
 use crate::session_presenter::RSessionPresenter;
 use crate::ui::talker_object::TalkerObject;
 
@@ -21,7 +23,7 @@ impl TalkersListView {
         let talkers_list_toggle = gtk::ToggleButton::builder()
         .icon_name("view-list-tree")
         .active(true)
-        .tooltip_text("Plugins list")
+        .tooltip_text(&gettext("Plugins list"))
         .build();
 
         // Talkers box

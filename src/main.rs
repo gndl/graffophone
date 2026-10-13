@@ -20,6 +20,7 @@ mod config;
 mod graph_control;
 mod graph_presenter;
 mod graph_view;
+mod i18n;
 mod mixer_control;
 mod mixer_presenter;
 mod output_presenter;
@@ -37,6 +38,8 @@ use application_view::ApplicationView;
 use session_presenter::SessionPresenter;
 
 fn main() {
+    // Initialize locale and translations
+    i18n::init();
 
     // Load resources from installed location
     let res = gio::Resource::load(config::resources_file())

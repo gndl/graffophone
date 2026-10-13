@@ -3,6 +3,7 @@ use gio::prelude::SettingsExt;
 use gio::{prelude::ApplicationExt, ActionEntry};
 
 use crate::gio::prelude::ActionMapExtManual;
+use gettextrs::gettext;
 
 use talker::audio_format::AudioFormat;
 
@@ -41,8 +42,8 @@ pub fn menu() -> gio::Menu {
     let menu = gio::Menu::new();
 
     // TODO : menu.append(Some("Feedback"), Some("app.toggle_feedback"));
-    menu.append(Some("General settings"), Some("app.general_settings"));
-    menu.append(Some("Session settings"), Some("app.session_settings"));
+    menu.append(Some(&gettext("General settings")), Some("app.general_settings"));
+    menu.append(Some(&gettext("Session settings")), Some("app.session_settings"));
 
     menu
 }

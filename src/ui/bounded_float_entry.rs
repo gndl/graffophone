@@ -7,6 +7,7 @@ use gtk::prelude::WidgetExt;
 use crate::gtk::prelude::AdjustmentExt;
 use crate::gtk::prelude::ButtonExt;
 use crate::gtk::prelude::BoxExt;
+use gettextrs::gettext;
 
 fn key_is_numeric(c: u32) -> bool {
     (c >= 10 && c <= 19) || (c >= 79 && c <= 91) || c == 59 || c == 82
@@ -68,19 +69,19 @@ pub fn create<
     key_event_receiver.set_child(Some(&entry));
 
     let cancel_button = gtk::Button::builder()
-        .label("Cancel")
+        .label(gettext("Cancel"))
         .hexpand(true)
         .can_focus(false)
         .build();
 
     let default_button = gtk::Button::builder()
-        .label("Default")
+        .label(gettext("Default"))
         .hexpand(true)
         .can_focus(false)
         .build();
 
     let ok_button = gtk::Button::builder()
-        .label("Ok")
+        .label(gettext("Ok"))
         .hexpand(true)
         .can_focus(false)
         .build();

@@ -1,0 +1,124 @@
+# French translation for Graffophone
+# Copyright (C) 2026
+# This file is distributed under the same license as the Graffophone package.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Graffophone\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-01-01 00:00+0000\n"
+"PO-Revision-Date: 2026-01-01 00:00+0000\n"
+"Language-Team: French\n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#: data/the.daf.graffophone.desktop.in.in:4
+msgid "Sequences, synthesizes, mixes and records multi-track audio"
+msgstr "Séquençage, synthèse, mixage et enregistrement audio multipiste"
+
+#: src/application_view.rs:56
+msgid "New session"
+msgstr "Nouvelle session"
+
+#: src/application_view.rs:63
+msgid "Open a session"
+msgstr "Ouvrir une session"
+
+#: src/application_view.rs:70
+msgid "Save session"
+msgstr "Sauvegarder la session"
+
+#: src/application_view.rs:77
+msgid "Save session as"
+msgstr "Enregistrer la session sous"
+
+#: src/application_view.rs:87
+msgid "Undo"
+msgstr "Défaire"
+
+#: src/application_view.rs:94
+msgid "Redo"
+msgstr "Refaire"
+
+#: src/application_view.rs:115
+msgid "Record"
+msgstr "Enregistrer"
+
+#: src/application_view.rs:122
+msgid "Stop"
+msgstr "Arrêter"
+
+#: src/application_view.rs:130
+msgid "Play"
+msgstr "Jouer"
+
+#: src/application_view.rs:307
+msgid "Search"
+msgstr "Rechercher"
+
+#: src/application_view.rs:464
+msgid "Session saved"
+msgstr "Session enregistrée"
+
+#: src/settings.rs:45
+msgid "General settings"
+msgstr "Configuration général"
+
+#: src/settings.rs:46
+msgid "Session settings"
+msgstr "Configuration session"
+
+#: src/talkers_list_view.rs:26
+msgid "Plugins list"
+msgstr "Liste des greffons"
+
+#: src/ui/bounded_float_entry.rs:78
+msgid "Default"
+msgstr "Défaut"
+
+#: src/ui/bounded_float_entry.rs:84
+msgid "Ok"
+msgstr "Valider"
+
+#: src/ui/general_settings.rs:31
+msgid "Sample rate"
+msgstr "Fréquence d'échantillonnage"
+
+#: src/ui/session_saving_dialog.rs:8
+msgid "Cancel"
+msgstr "Annuler"
+
+#: src/ui/session_saving_dialog.rs:9
+msgid "Don't save"
+msgstr "Abandonner"
+
+#: src/ui/session_saving_dialog.rs:10
+msgid "Save"
+msgstr "Sauvegarder"
+
+#: src/ui/session_saving_dialog.rs:16
+msgid "Save changes?"
+msgstr "Sauvegarder les modifications?"
+
+#: src/ui/session_opening_dialog.rs:21
+msgid "Choose a Graffophone session record file"
+msgstr "Choisissez un fichier d'enregistrement de session Graffophone"
+
+#: src/ui/session_opening_dialog.rs:22
+msgid "Open"
+msgstr "Ouvrir"
+
+#: src/ui/session_opening_dialog.rs:30
+msgid "Couldn't get file path"
+msgstr "Impossible d'obtenir le chemin d'accès au fichier"
+
+#: src/ui/session_settings.rs:153
+msgid "Outputs"
+msgstr "Sorties"
+
+#: src/ui/session_settings.rs:153
+msgid "Choose a audio output file"
+msgstr "Choisissez un fichier de sortie audio"

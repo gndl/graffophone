@@ -4,6 +4,7 @@ use gio::prelude::FileExt;
 use gtk::{
     glib::{self, clone}, prelude::{BoxExt, ButtonExt, EditableExt, EntryBufferExtManual, EntryExt, GridExt, GtkWindowExt, WidgetExt}, DropDown, FileDialog,
 };
+use gettextrs::gettext;
 
 use session::channel;
 use talker::identifier::Id;
@@ -86,13 +87,13 @@ fn add_output_selectors(window: &gtk::Window,
 
     filepath_entry.connect_icon_press(clone!(#[weak] window, #[weak] session_presenter, move |_, _| {
         let dialog = FileDialog::builder()
-            .title("Choose a audio output file")
-            .accept_label("Open")
+            .title(gettext("Choose a audio output file"))
+            .accept_label(gettext("Open"))
             .build();
 
         dialog.open(Some(&window), gio::Cancellable::NONE, clone!(#[weak] session_presenter, move |file| {
             if let Ok(file) = file {
-                let path_buf = file.path().expect("Couldn't get file path");
+                let path_buf = file.path().expect(&gettext("Couldn't get file path"));
 
                 session_presenter.borrow_mut().set_mixer_output_file_path(mixer_id, output_id, &path_buf);
             }
@@ -149,7 +150,7 @@ pub fn expose(app: &gtk::Application, session_presenter: &RSessionPresenter,) {
 
     let window = gtk::Window::builder()
     .application(app)
-    .title("Outputs")
+    .title(gettext("Session settings"))
     .child(&widget)
     .modal(true)
     .visible(true)
@@ -169,7 +170,7 @@ pub fn expose(app: &gtk::Application, session_presenter: &RSessionPresenter,) {
 
         update_outputs_view(&window, session_presenter, mixer_id, &outputs_box);
 
-        let outputs_label = format!("{} outputs", mixer.name());
+        let outputs_label = format!("{} {}", gettext("Outputs"), mixer.name());
         let outputs_frame = gtk::Frame::builder().label(outputs_label).child(&outputs_box).visible(true).build();
         widget.append(&outputs_frame);
     }
@@ -182,7 +183,7 @@ pub fn expose(app: &gtk::Application, session_presenter: &RSessionPresenter,) {
 
 
     // Cancel button
-    let cancel_button = gtk::Button::builder().label("Cancel").hexpand(true).can_focus(false).build();
+    let cancel_button = gtk::Button::builder().label(gettext("Cancel")).hexpand(true).can_focus(false).build();
 
     cancel_button.connect_clicked(clone!(#[weak] window, #[weak] session_presenter, move |_| {
         session_presenter.borrow_mut().cancel_mixers_presenters();
@@ -193,7 +194,7 @@ pub fn expose(app: &gtk::Application, session_presenter: &RSessionPresenter,) {
 
 
     // OK button
-    let ok_button = gtk::Button::builder().label("Ok").hexpand(true).build();
+    let ok_button = gtk::Button::builder().label(gettext("Ok")).hexpand(true).build();
     ok_button.grab_focus();
 
     ok_button.connect_clicked(clone!(#[weak] window, #[weak] session_presenter, move |_| {

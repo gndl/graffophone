@@ -1,6 +1,7 @@
 use gtk::prelude::*;
 use gtk::FileDialog;
 use gtk::gio::Cancellable;
+use gettextrs::gettext;
 
 
 use crate::session_presenter::{SessionPresenter, RSessionPresenter};
@@ -17,8 +18,8 @@ pub fn create(window: &gtk::ApplicationWindow, session_presenter: &RSessionPrese
     filters.append(&no_filter);
 
     let dialog = FileDialog::builder()
-        .title("Choose a Graffophone session record file")
-        .accept_label("Open")
+        .title(gettext("Choose a Graffophone session record file"))
+        .accept_label(gettext("Open"))
         .filters(&filters)
         .build();
 
@@ -26,7 +27,7 @@ pub fn create(window: &gtk::ApplicationWindow, session_presenter: &RSessionPrese
 
     dialog.open(Some(window), Cancellable::NONE, move |file| {
         if let Ok(file) = file {
-            let path_buf = file.path().expect("Couldn't get file path");
+            let path_buf = file.path().expect(&gettext("Couldn't get file path"));
             SessionPresenter::open_session(&session, &path_buf);
         }
     });

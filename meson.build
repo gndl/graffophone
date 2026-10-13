@@ -3,6 +3,7 @@ project('graffophone', 'rust', version: '0.9.0', meson_version: '>= 1.3')
 
 # Import GNOME module
 gnome = import('gnome')
+i18n = import('i18n')
 
 # Set the base_id
 base_id = 'the.daf.graffophone'
@@ -25,6 +26,7 @@ pkgdatadir = datadir / meson.project_name()
 
 # Enter these subdirectories and execute the meson.build files in them
 subdir('data')
+subdir('po')
 subdir('src')
 
 # Execute these tasks after installing

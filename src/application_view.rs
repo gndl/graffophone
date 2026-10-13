@@ -3,6 +3,7 @@ use std::rc::Rc;
 
 use gtk::prelude::*;
 use gtk::glib::clone;
+use gettextrs::gettext;
 
 use talker::identifier::Id;
 
@@ -52,28 +53,28 @@ impl ApplicationView {
         let new_session_button = gtk::Button::builder()
             .icon_name("document-new")
             .action_name("session.new")
-            .tooltip_text(format!("New session ({})", session_actions::NEW_SESSION_ACCEL))
+            .tooltip_text(format!("{} ({})", gettext("New session"), session_actions::NEW_SESSION_ACCEL))
             .build();
         headerbar.pack_start(&new_session_button);
 
         let open_session_button = gtk::Button::builder()
             .icon_name("document-open")
             .action_name("session.open")
-            .tooltip_text(format!("Open session ({})", session_actions::OPEN_SESSION_ACCEL))
+            .tooltip_text(format!("{} ({})", gettext("Open a session"), session_actions::OPEN_SESSION_ACCEL))
             .build();
         headerbar.pack_start(&open_session_button);
 
         let save_session_button = gtk::Button::builder()
             .icon_name("document-save")
             .action_name("session.save")
-            .tooltip_text(format!("Save session ({})", session_actions::SAVE_SESSION_ACCEL))
+            .tooltip_text(format!("{} ({})", gettext("Save session"), session_actions::SAVE_SESSION_ACCEL))
             .build();
         headerbar.pack_start(&save_session_button);
 
         let save_session_as_button = gtk::Button::builder()
             .icon_name("document-save-as")
             .action_name("session.save_as")
-            .tooltip_text(format!("Save session as ({})", session_actions::SAVE_SESSION_AS_ACCEL))
+            .tooltip_text(format!("{} ({})", gettext("Save session as"), session_actions::SAVE_SESSION_AS_ACCEL))
             .build();
         headerbar.pack_start(&save_session_as_button);
 
@@ -83,14 +84,14 @@ impl ApplicationView {
         let undo_button = gtk::Button::builder()
             .icon_name("edit-undo")
             .action_name("session.undo")
-            .tooltip_text(format!("Undo ({})", session_actions::UNDO_ACCEL))
+            .tooltip_text(format!("{} ({})", gettext("Undo"), session_actions::UNDO_ACCEL))
             .build();
         headerbar.pack_start(&undo_button);
 
         let redo_button = gtk::Button::builder()
             .icon_name("edit-redo")
             .action_name("session.redo")
-            .tooltip_text(format!("Redo ({})", session_actions::REDO_ACCEL))
+            .tooltip_text(format!("{} ({})", gettext("Redo"), session_actions::REDO_ACCEL))
             .build();
         headerbar.pack_start(&redo_button);
 
@@ -111,14 +112,14 @@ impl ApplicationView {
         let record_button = gtk::Button::builder()
             .icon_name("media-record-symbolic")
             .action_name("session.record")
-            .tooltip_text(format!("Record ({})", session_actions::RECORD_ACCEL))
+            .tooltip_text(format!("{} ({})", gettext("Record"), session_actions::RECORD_ACCEL))
             .build();
         headerbar.pack_end(&record_button);
 
         let stop_button = gtk::Button::builder()
             .icon_name("media-playback-stop-symbolic")
             .action_name("session.stop")
-            .tooltip_text(format!("Stop ({})", session_actions::STOP_ACCEL))
+            .tooltip_text(format!("{} ({})", gettext("Stop"), session_actions::STOP_ACCEL))
             .build();
         headerbar.pack_end(&stop_button);
 
@@ -126,7 +127,7 @@ impl ApplicationView {
         let play_or_pause_button = gtk::Button::builder()
             .child(&play_or_pause_icon)
             .action_name("session.play")
-            .tooltip_text(format!("Play ({})", session_actions::PLAY_ACCEL))
+            .tooltip_text(format!("{} ({})", gettext("Play"), session_actions::PLAY_ACCEL))
             .build();
         headerbar.pack_end(&play_or_pause_button);
 
@@ -303,7 +304,7 @@ impl ApplicationView {
 
     // Find action
     pub fn find(&mut self) {
-        let msg = format!("find: {}", self.overall_entry);
+        let msg = format!("{}: {}", gettext("Search"), self.overall_entry);
         self.display_info_message(&msg);
 
         if self.talker_view.is_active() {
@@ -315,7 +316,7 @@ impl ApplicationView {
         self.search_in_progress = true;
         self.overall_entry_in_progress = true;
 
-        let msg = format!("find: {}", self.overall_entry);
+        let msg = format!("{}: {}", gettext("Search"), self.overall_entry);
         self.display_info_message(&msg);
 
         if self.talker_view.is_active() {
@@ -362,7 +363,8 @@ impl ApplicationView {
 
     // Messages view
     fn display_message(&self, message: &str, tags: &str) {
-        let msg = gtk::glib::markup_escape_text(&message.replace("\\n", "\n"));
+        let tlt_msg = gettext(message);
+        let msg = gtk::glib::markup_escape_text(&tlt_msg.replace("\\n", "\n"));
         let markup_msg = format!("<span {}>{}</span>", tags, msg);
         self.message_view_label.set_markup(&markup_msg);
         self.message_view_revealer.set_reveal_child(true);
@@ -459,7 +461,7 @@ impl ApplicationView {
                     obs.borrow().talker_view.hide();
                     obs.borrow().window.set_title(Some(name));
                 }
-                Notification::SessionSaved => obs.borrow().display_info_message("Session saved."),
+                Notification::SessionSaved => obs.borrow().display_info_message(&gettext("Session saved")),
                 Notification::SessionSavedAs(name) => {
                     obs.borrow().hide_message();
                     obs.borrow().window.set_title(name.to_str());

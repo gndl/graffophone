@@ -4,6 +4,7 @@ use std::str::FromStr;
 use gtk::{
     glib::{self, clone}, prelude::{BoxExt, ButtonExt, GtkWindowExt, GridExt}, DropDown,
 };
+use gettextrs::gettext;
 
 use crate::session_presenter::RSessionPresenter;
 
@@ -27,7 +28,8 @@ pub fn expose(app: &gtk::Application, session_presenter: &RSessionPresenter,) {
 
     let row = 0;
 
-    let sample_rate_label = gtk::Label::new(Some("Sample rate : "));
+    let sample_rate_tltd = format!("{} : ", gettext("Sample rate"));
+    let sample_rate_label = gtk::Label::new(Some(&sample_rate_tltd));
     let sample_rate_selector = DropDown::from_strings(&sample_rates_strs);
 
     match sample_rates.binary_search(&sample_rate) {
@@ -40,8 +42,8 @@ pub fn expose(app: &gtk::Application, session_presenter: &RSessionPresenter,) {
 
     let action_separator = gtk::Separator::builder().hexpand(true).vexpand(true).orientation(gtk::Orientation::Horizontal).build();
 
-    let cancel_button = gtk::Button::builder().label("Cancel").hexpand(true).build();
-    let ok_button = gtk::Button::builder().label("Ok").hexpand(true).build();
+    let cancel_button = gtk::Button::builder().label(gettext("Cancel")).hexpand(true).build();
+    let ok_button = gtk::Button::builder().label(gettext("Ok")).hexpand(true).build();
 
     let action_box = gtk::Box::builder()
         .orientation(gtk::Orientation::Horizontal)
@@ -60,7 +62,7 @@ pub fn expose(app: &gtk::Application, session_presenter: &RSessionPresenter,) {
 
     let window = gtk::Window::builder()
         .application(app)
-        .title("Runtime")
+        .title(gettext("General settings"))
         .child(&widget)
         .modal(true)
         .visible(true)
