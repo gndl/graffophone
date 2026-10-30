@@ -11,7 +11,7 @@ cpal = "0.17.3"
 nom = "8"
 lv2-sys = "2"
 lv2_raw = "0.3"
-livi = { git = "https://github.com/gndl/livi-rs.git", branch = "lilv_state", version = "0.7.5" }
+livi = { git = "https://github.com/gndl/livi-rs.git", branch = "expose_run_worker", version = "0.9.0" }
 luil = { git = "https://gitlab.com/gndl/luil.git" }
 audiofile = { path = "../audiofile" }
 scale = { path = "../scale" }

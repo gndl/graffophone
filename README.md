@@ -25,14 +25,14 @@ Formats :
 
 ### Configuration
 
-Prerequisites: rust >= 1.73.0, meson >= 1.3, ffmpeg 7, liblilv-dev >= 0.24
+Prerequisites: rust >= 1.95.0, meson >= 1.3, ffmpeg 7, liblilv-dev >= 0.24
 
-#### Configure the project
+- Configure the project
 
     $ meson setup builddir
-    
 
-#### Configure the project for development
+
+- Configure the project for development
 
     $ meson setup builddir -Dprofile=development --prefix=~/.local
 

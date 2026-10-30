@@ -340,7 +340,7 @@ pub trait Talker {
     fn state(&mut self) -> Result<Option<String>, failure::Error> {
         Ok(None)
     }
-    fn set_state(&self, _state: &str) -> Result<(), failure::Error> {
+    fn set_state(&mut self, _state: &str) -> Result<(), failure::Error> {
         Ok(())
     }
 }

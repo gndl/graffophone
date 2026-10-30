@@ -38,7 +38,6 @@ pub struct Lv2 {
     atom_sequence_outputs_indexes: Vec<Idxs>,
     cv_inputs_indexes: Vec<Idxs>,
     cv_outputs_indexes: Vec<Idxs>,
-    save_dir: String,
     instance: Option<livi::Instance>,
 }
 
@@ -132,9 +131,6 @@ impl Lv2 {
                     }
                 }
 
-                let save_path = crate::util::backup_path().join(base.identifier().borrow().id().to_string());
-                let save_dir = save_path.to_str().unwrap_or(".").to_string();
-
                 let instance = if effective {
                     match unsafe {
                         plugin.instantiate(
@@ -164,7 +160,6 @@ impl Lv2 {
                         atom_sequence_outputs_indexes,
                         cv_inputs_indexes,
                         cv_outputs_indexes,
-                        save_dir,
                         instance,
                     }
                 ))
@@ -388,14 +383,10 @@ impl Talker for Lv2 {
             match lv2_handler.world.plugin_by_uri(&self.uri) {
                 Some(plugin) => {
                     match &self.instance {
-                        Some(instance) => Ok(instance.state_string(
-                            &plugin,
-                            Some(&self.save_dir),
-                            Some(&self.save_dir),
-                            Some(&self.save_dir),
-                            Some(&self.save_dir),
-                            None,
-                            lv2_sys::LV2_State_Flags::LV2_STATE_IS_POD)),
+                        Some(instance) => {
+                            let state = instance.state()?;
+                            Ok(Some(state.to_string(&plugin.uri())?))
+                        },
                         None => Ok(None),
                     }
                 }
@@ -404,28 +395,19 @@ impl Talker for Lv2 {
         })
     }
 
-    fn set_state(&self, state_string: &str) -> Result<(), failure::Error> {
+    fn set_state(&mut self, state_string: &str) -> Result<(), failure::Error> {
 
         if self.instance.is_none() {
             return Ok(())
         }        
         lv2_handler::visit(|lv2_handler| {
-            let ostate = lv2_handler.world.new_state_from_string(
-                lv2_handler.features.as_ref(),
-                state_string);
-
-            if let Some(state) = ostate {
-                let instance = self.instance.as_ref().expect("Lv2 plugin uninstantiated");
-
-                instance.restore_state(
-                    &state,
-                    None,
-                    lv2_sys::LV2_State_Flags::LV2_STATE_IS_POD,
-                );
-                Ok(())
-            }
-            else {
-                Err(failure::err_msg(format!("LV2 plugin {} instance state restoration failed.", &self.uri)))
+            let state = lv2_handler.world.state_from_string(
+                &lv2_handler.features,
+                state_string)?;
+            
+            match self.instance.as_mut().map(|i| i.restore_state(&state)) {
+                Some(res) => Ok(res?),
+                None => Ok(()),
             }
         })
     }
