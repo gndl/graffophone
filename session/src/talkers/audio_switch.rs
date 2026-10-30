@@ -140,7 +140,7 @@ impl Talker for AudioSwitch {
                         self.input_index = if self.input_index < last_input_index {
                             self.input_index + 1
                         } else {
-                            let _ = output_event_buf.push_midi_event::<3>(ev.event.time_in_frames, ev.event.body.mytype, ev.data);
+                            let _ = output_event_buf.push_midi_event::<3>(ev.event.time_in_frames, ev.event.body.type_, ev.data);
                             0
                         };
                         commuting = true;

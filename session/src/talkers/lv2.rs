@@ -296,7 +296,7 @@ impl Talker for Lv2 {
 
                 let event: LV2AtomEventBuilder<ATOM_SEQUENCE_CAPACITY> = LV2AtomEventBuilder::new(
                     0,
-                    header.mytype,
+                    header.type_,
                     content,
                 ).unwrap();
 

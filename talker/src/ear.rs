@@ -428,7 +428,7 @@ impl Hum {
                     events.sort_by_key(|(t, _)| *t);
 
                     for (time_in_frames, ev) in &events {
-                        match LV2AtomEventBuilder::<1024>::new(*time_in_frames, ev.event.body.mytype, ev.data) {
+                        match LV2AtomEventBuilder::<1024>::new(*time_in_frames, ev.event.body.type_, ev.data) {
                             Ok(ev_bldr) => out_buf.push_event(&ev_bldr).unwrap_or_else(|e| println!("{}", e)),
                             Err(e) => println!("{}", e),
                         }
