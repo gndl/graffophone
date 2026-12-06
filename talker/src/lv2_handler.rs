@@ -26,10 +26,10 @@ impl Lv2Handler {
     pub fn new() -> Lv2Handler {
         let world = livi::World::new();
 
-        let features = world.build_features(livi::FeaturesBuilder {
+        let features = world.try_build_features(livi::FeaturesBuilder {
             min_block_length: MIN_BLOCK_SIZE,
             max_block_length: MAX_BLOCK_SIZE,
-        });
+        }).unwrap();
 
         let worker_manager = features.worker_manager().clone();
 
