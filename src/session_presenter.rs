@@ -1,5 +1,5 @@
 use std::cell::RefCell;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::str::FromStr;
 use std::collections::HashMap;
@@ -89,7 +89,8 @@ impl SessionPresenter {
     }
 
     pub fn save_session_as(&mut self, filename: &Path) {
-        let res = self.session.save_as(filename);
+        let filename = filename.to_string_lossy().replace("..", ".");
+        let res = self.session.save_as(PathBuf::from(filename).as_path());
         self.modified = self.modified && res.is_err();
 
         self.manage_result(res, Some(Notification::SessionSavedAs(self.session.file_path().to_owned())));
