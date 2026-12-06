@@ -2,38 +2,28 @@
 
 default: build
 
-deps:
-	opam install -y --deps-only .
-
 build:
-	dune build src/graffophone.exe
-
-gramotocaml:
-	dune build gramotocaml/src/libgramotor_stubs.a
-
-dbg:
-	dune build src/graffophone.bc
-	cp ./_build/default/src/graffophone.bc .
+	meson compile -C builddir cargo-build
 
 test:
-	dune runtest -f
+	cargo test
 
 exec:
-	dune exec src/graffophone.exe
+	graffophone
 
 run: exec
 
 gdb: build
-	gdb _build/default/src/graffophone.exe
+	gdb builddir/target/debug/graffophone
 
 install:
-	dune install
+	meson install -C builddir
 
 uninstall:
-	dune uninstall
+	cargo uninstall
 
 clean:
-	dune clean
+	cargo clean
 # Optionally, remove all files/folders ignored by git as defined
 # in .gitignore (-X).
 #git clean -dfXq
