@@ -3,7 +3,8 @@ use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::str::FromStr;
 use std::collections::HashMap;
-
+use gtk::RecentManager;
+use crate::gtk::prelude::RecentManagerExt;
 use gtk::glib;
 
 use luil::ui_connector::UiConnector;
@@ -41,6 +42,25 @@ Mixer 1#Mixer
 >1.0.3<17:1
 ";
 
+fn find_more_recent_session_valide_file_path() -> Option<String> {
+    let mut removeds = Vec::new();
+
+    for recent_info in RecentManager::default().items() {
+        if !recent_info.exists() {
+            removeds.push(recent_info.uri())
+        }
+    }
+
+    for removed in &removeds {
+        let _ = RecentManager::default().remove_item(removed);
+    }
+
+    for recent_info in RecentManager::default().items() {
+        return Some(recent_info.uri().to_string());
+    }
+    None
+}
+
 pub struct SessionPresenter {
     session: Session,
     state: State,
@@ -55,10 +75,18 @@ pub type RSessionPresenter = Rc<RefCell<SessionPresenter>>;
 impl SessionPresenter {
     pub fn new_ref(event_bus: &REventBus, file_path: Option<PathBuf>) -> Result<RSessionPresenter, failure::Error> {
 
-        let mut session = match file_path {
-            Some(file_path) => Session::from_file(file_path.as_path())?,
-            None => Session::new(GSR.to_string())?,
+        let (mut session, register_file_path) = match file_path {
+            Some(file_path) => (Session::from_file(file_path.as_path())?, true),
+            None => match find_more_recent_session_valide_file_path() {
+                Some(file_path) => (Session::from_file(PathBuf::from(file_path).as_path())?, true),
+                None => (Session::new(GSR.to_string())?, false),
+            }
         };
+
+        if register_file_path {
+            session.file_path().to_str().iter().for_each(|p| { RecentManager::default().add_item(*p); });
+        }
+
         let state = session.state();
         let undo_redo_list = UndoRedoList::new(session.backup_band()?);
 
@@ -83,6 +111,7 @@ impl SessionPresenter {
         session_presenter.borrow_mut().exit();
         session_presenter.borrow_mut().receive_new_session(Session::from_file(file_path));
         session_presenter.borrow().notify_new_session();
+        session_presenter.borrow().register_session_file_path();
     }
 
     pub fn save_session(&mut self) {
@@ -98,6 +127,7 @@ impl SessionPresenter {
         self.modified = self.modified && res.is_err();
 
         self.manage_result(res, Some(Notification::SessionSavedAs(self.session.file_path().to_owned())));
+        self.register_session_file_path();
     }
 
     pub fn session(&self) -> &Session {
@@ -118,6 +148,10 @@ impl SessionPresenter {
             Err(e) => self.event_bus.borrow().notify_error(e),
         }
         self.modified = false;
+    }
+
+    fn register_session_file_path(&self) {
+        self.session.file_path().to_str().iter().for_each(|p| { RecentManager::default().add_item(*p); });
     }
 
     pub fn notify(&self, notification: Notification) {
