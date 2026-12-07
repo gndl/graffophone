@@ -1,3 +1,5 @@
+use std::path::PathBuf;
+
 extern crate failure;
 
 extern crate cairo;
@@ -10,8 +12,7 @@ extern crate session;
 use crate::gtk::prelude::ApplicationExt;
 use crate::gtk::prelude::ApplicationExtManual;
 use gtk::gdk::Display;
-use gtk::prelude::GtkApplicationExt;
-use gtk::{CssProvider, STYLE_PROVIDER_PRIORITY_APPLICATION};
+use gtk::{CssProvider, prelude::*, STYLE_PROVIDER_PRIORITY_APPLICATION};
 
 use session::event_bus::EventBus;
 
@@ -52,12 +53,13 @@ fn main() {
 
     // Create a new application
     let application =
-        gtk::Application::new(Some(app_id), Default::default());
+        gtk::Application::new(Some(app_id), gio::ApplicationFlags::HANDLES_OPEN);
 
     application.connect_startup(|_: &gtk::Application| {
         // The CSS "magic" happens here.
         let provider = CssProvider::new();
         provider.load_from_string(include_str!("css/style.css").as_ref());
+
         // We give the CssProvided to the default screen so the CSS rules we added
         // can be applied to our window.
         gtk::style_context_add_provider_for_display(
@@ -68,16 +70,15 @@ fn main() {
     });
 
     application.connect_activate(|app| {
-        sourceview5::init();
-        let event_bus = EventBus::new_ref();
+        match init(app, None) {
+            Ok(_) => (),
+            Err(e) => eprintln!("{}", e),
+        }
+    });
 
-        let session_presenter = SessionPresenter::new_ref(&event_bus);
-
-        settings::create_actions_entries(app, &session_presenter);
-        app.set_accels_for_action("window.close", &["<Ctrl>Q"]);
-
-        match ApplicationView::new_ref(app, &session_presenter, &event_bus) {
-            Ok(_) => session_presenter.borrow().init(),
+    application.connect_open(|app, files, _| {
+        match init(app, files.first().and_then(|f| f.path())) {
+            Ok(_) => (),
             Err(e) => eprintln!("{}", e),
         }
     });
@@ -85,4 +86,21 @@ fn main() {
     application.run();
 
     sourceview5::finalize();
+}
+
+fn init(app: &gtk::Application, file_path: Option<PathBuf>) -> Result<(), failure::Error> {
+    sourceview5::init();
+    let event_bus = EventBus::new_ref();
+
+    let session_presenter = SessionPresenter::new_ref(
+        &event_bus,
+        file_path,
+    )?;
+
+    settings::create_actions_entries(app, &session_presenter);
+    app.set_accels_for_action("window.close", &["<Ctrl>Q"]);
+
+    ApplicationView::new_ref(app, &session_presenter, &event_bus)?;
+    session_presenter.borrow().init();
+    Ok(())
 }

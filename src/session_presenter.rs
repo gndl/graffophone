@@ -53,12 +53,16 @@ pub struct SessionPresenter {
 pub type RSessionPresenter = Rc<RefCell<SessionPresenter>>;
 
 impl SessionPresenter {
-    pub fn new_ref(event_bus: &REventBus) -> RSessionPresenter {
-        let mut session = Session::new(GSR.to_string()).unwrap();
-        let state = session.state();
-        let undo_redo_list = UndoRedoList::new(GSR.to_string());
+    pub fn new_ref(event_bus: &REventBus, file_path: Option<PathBuf>) -> Result<RSessionPresenter, failure::Error> {
 
-        Rc::new(RefCell::new(Self {
+        let mut session = match file_path {
+            Some(file_path) => Session::from_file(file_path.as_path())?,
+            None => Session::new(GSR.to_string())?,
+        };
+        let state = session.state();
+        let undo_redo_list = UndoRedoList::new(session.backup_band()?);
+
+        Ok(Rc::new(RefCell::new(Self {
             session,
             state,
             modified: false,
@@ -66,7 +70,7 @@ impl SessionPresenter {
             undo_redo_list,
             ui_count: 0,
             event_bus: event_bus.clone(),
-        }))
+        })))
     }
 
     pub fn new_session(session_presenter: &RSessionPresenter) {
@@ -75,9 +79,9 @@ impl SessionPresenter {
         session_presenter.borrow().notify_new_session();
     }
 
-    pub fn open_session(session_presenter: &RSessionPresenter, filename: &Path) {
+    pub fn open_session(session_presenter: &RSessionPresenter, file_path: &Path) {
         session_presenter.borrow_mut().exit();
-        session_presenter.borrow_mut().receive_new_session(Session::from_file(filename));
+        session_presenter.borrow_mut().receive_new_session(Session::from_file(file_path));
         session_presenter.borrow().notify_new_session();
     }
 
@@ -88,9 +92,9 @@ impl SessionPresenter {
         self.manage_result(res, Some(Notification::SessionSaved));
     }
 
-    pub fn save_session_as(&mut self, filename: &Path) {
-        let filename = filename.to_string_lossy().replace("..", ".");
-        let res = self.session.save_as(PathBuf::from(filename).as_path());
+    pub fn save_session_as(&mut self, file_path: &Path) {
+        let file_path = file_path.to_string_lossy().replace("..", ".");
+        let res = self.session.save_as(PathBuf::from(file_path).as_path());
         self.modified = self.modified && res.is_err();
 
         self.manage_result(res, Some(Notification::SessionSavedAs(self.session.file_path().to_owned())));
