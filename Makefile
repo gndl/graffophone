@@ -8,11 +8,11 @@ configure:
 build: configure
 	meson compile -C builddir cargo-build
 
-test:
+test: build
 	cargo test
 
-exec:
-	graffophone
+exec: build
+	RUST_BACKTRACE=FULL builddir/target/debug/graffophone
 
 run: exec
 
