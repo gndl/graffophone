@@ -25,6 +25,7 @@ mod i18n;
 mod mixer_control;
 mod mixer_presenter;
 mod output_presenter;
+mod recent_session;
 mod session_actions;
 mod session_presenter;
 mod settings;
