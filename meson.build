@@ -1,5 +1,5 @@
 # Set up the project
-project('graffophone', 'rust', version: '0.9.0', meson_version: '>= 1.3')
+project('graffophone', 'rust', version: '0.10.0', meson_version: '>= 1.3')
 
 # Import GNOME module
 gnome = import('gnome')
