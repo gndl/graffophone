@@ -25,31 +25,27 @@ Formats :
 
 ### Configuration
 
-Prerequisites: rust >= 1.95.0, meson >= 1.3, ffmpeg 7, liblilv-dev >= 0.24
-
-- Configure the project
-
-    $ meson setup builddir
-
-
-- Configure the project for development
-
-    $ meson setup builddir -Dprofile=development --prefix=~/.local
+Prerequisites: rust >= 1.95.0, ffmpeg 7, liblilv-dev >= 0.24, meson >= 1.3, make
 
 
 ### Compilation
 
-    $ meson compile -C builddir cargo-build
+    $ make
 
 
-### Execution
+### Development execution
 
-    $ graffophone
+    $ make dev
+
+
+### Usage execution
+
+    $ make use
 
 
 ### Installation
 
-    $ meson install -C builddir
+    $ make install
 
 
 ## Credits

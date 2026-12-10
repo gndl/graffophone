@@ -6,7 +6,9 @@ edition = "2018"
 
 [dependencies]
 failure = "0.1.8"
-granode = { path = "../talker" }
+audiofile = { path = "../audiofile" }
+talker = { path = "../talker" }
+scale = { path = "../scale" }
 session = { path = "../session" }
 #ffmpeg = "0.1.1"
 #portaudio = "0.7.0"

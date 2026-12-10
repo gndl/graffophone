@@ -1,33 +1,40 @@
-.PHONY: default build install uninstall test clean
+.PHONY: default configure_debug configure_release build_debug build_release test dev gdb use install uninstall clean
 
-default: build
+default: build_debug
 
-configure:
-	meson setup builddir -Dprofile=development --prefix=~/.local
+configure_debug:
+	meson setup _build/debug -Dprofile=development --prefix=~/.local
 
-build: configure
-	meson compile -C builddir cargo-build
+configure_release:
+	meson setup _build/release --prefix=~/.local
 
-test: build
-	cargo test
+build_debug: configure_debug
+	meson compile -C _build/debug cargo-build
 
-exec: build
-	RUST_BACKTRACE=FULL builddir/target/debug/graffophone
+build_release: configure_release
+	meson compile -C _build/release cargo-build
 
-run: exec
+test: build_debug
+	cd playone && cargo test && cd ../talker && cargo test && cd ../scale && cargo test && cd ../session && cargo test && cd .. && cargo test
 
-gdb: build
-	gdb builddir/target/debug/graffophone
+dev: build_debug
+	RUST_BACKTRACE=FULL _build/debug/target/debug/graffophone
 
-install: build
-	meson install -C builddir
+gdb: build_debug
+	gdb _build/debug/target/debug/graffophone
+
+use: build_release
+	_build/release/target/release/graffophone
+
+install: build_release
+	meson install -C _build/release
 
 uninstall:
 	cargo uninstall
 
 clean:
 	cargo clean
-	rm -rf builddir
+	rm -rf _build
 	
 # Optionally, remove all files/folders ignored by git as defined
 # in .gitignore (-X).
