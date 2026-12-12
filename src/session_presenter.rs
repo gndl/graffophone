@@ -106,8 +106,7 @@ impl SessionPresenter {
     }
 
     pub fn save_session_as(&mut self, file_path: &Path) {
-        let file_path = file_path.to_string_lossy().replace("..", ".");
-        let res = self.session.save_as(&PathBuf::from(file_path));
+        let res = self.session.save_as(file_path);
         self.modified = self.modified && res.is_err();
 
         self.manage_result(res, Some(Notification::SessionSavedAs(self.session.file_path().to_owned())));

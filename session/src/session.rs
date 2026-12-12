@@ -33,7 +33,7 @@ use crate::mixer::RMixer;
 use crate::player::Player;
 use crate::state::State;
 
-pub const SESSION_FILE_EXT: &str = ".gsr";
+pub const SESSION_FILE_EXT: &str = "gsr";
 pub const NEW_SESSION_FILENAME: &str = "new_session.gsr";
 
 pub fn init() -> Result<(), failure::Error> {
