@@ -53,24 +53,8 @@ pub struct SessionPresenter {
 pub type RSessionPresenter = Rc<RefCell<SessionPresenter>>;
 
 impl SessionPresenter {
-    pub fn new_ref(event_bus: &REventBus, file_path: Option<PathBuf>) -> Result<RSessionPresenter, failure::Error> {
-
-        let mut session = match file_path {
-            Some(file_path) => {
-                let session = Session::from_file(&file_path)?;
-                recent_session::register_file_path(&session.file_path());
-                session
-            },
-            None => match recent_session::find_file_path() {
-                Some(file_path) => {
-                    let session = Session::from_file(&file_path)?;
-                    recent_session::register_file_path(&session.file_path());
-                    session
-                },
-                None => Session::new(GSR.to_string())?,
-            }
-        };
-
+    pub fn new_ref(event_bus: &REventBus) -> Result<RSessionPresenter, failure::Error> {
+        let mut session = Session::new(GSR.to_string())?;
         let state = session.state();
         let undo_redo_list = UndoRedoList::new(session.backup_band()?);
 
@@ -86,16 +70,48 @@ impl SessionPresenter {
     }
 
     pub fn new_session(session_presenter: &RSessionPresenter) {
-        session_presenter.borrow_mut().exit();
-        session_presenter.borrow_mut().receive_new_session(Session::new(GSR.to_string()));
-        session_presenter.borrow().notify_new_session();
+        if session_presenter.borrow_mut().receive_new_session(Session::new(GSR.to_string())) {
+            session_presenter.borrow().notify_new_session();
+        }
     }
 
     pub fn open_session(session_presenter: &RSessionPresenter, file_path: &Path) {
-        session_presenter.borrow_mut().exit();
-        session_presenter.borrow_mut().receive_new_session(Session::from_file(file_path));
-        session_presenter.borrow().notify_new_session();
+        if session_presenter.borrow_mut().receive_new_session(Session::from_file(file_path)) {
+            session_presenter.borrow().notify_new_session();
+        }
         recent_session::register_file_path(&session_presenter.borrow().session().file_path());
+    }
+
+    pub fn open_recent_session(session_presenter: &RSessionPresenter) {
+        match recent_session::find_file_path() {
+            Some(file_path) => SessionPresenter::open_session(&session_presenter, &file_path),
+            None => (),
+        }
+    }
+
+    fn receive_new_session(&mut self, result: Result<Session, failure::Error>) -> bool {
+        self.modified = false;
+
+        match result {
+            Ok(mut session) => {
+                self.exit();
+
+                match session.backup_band() {
+                    Ok(band_rep) => self.undo_redo_list.new_state(band_rep),
+                    Err(e) => self.event_bus.borrow().notify_error(e),
+                }
+                
+                self.session = session;
+                self.check_state();
+
+                true
+            },
+            Err(e) => {
+                self.event_bus.borrow().notify_error(e);
+
+                false
+            }
+        }
     }
 
     pub fn save_session(&mut self) {
@@ -115,22 +131,6 @@ impl SessionPresenter {
 
     pub fn session(&self) -> &Session {
         &self.session
-    }
-
-    fn receive_new_session(&mut self, result: Result<Session, failure::Error>) {
-        match result {
-            Ok(mut session) => {
-                match session.backup_band() {
-                    Ok(band_rep) => self.undo_redo_list.new_state(band_rep),
-                    Err(e) => self.event_bus.borrow().notify_error(e),
-                }
-
-                self.session = session;
-                self.check_state();
-            },
-            Err(e) => self.event_bus.borrow().notify_error(e),
-        }
-        self.modified = false;
     }
 
     pub fn notify(&self, notification: Notification) {

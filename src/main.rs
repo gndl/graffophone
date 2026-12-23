@@ -93,15 +93,18 @@ fn init(app: &gtk::Application, file_path: Option<PathBuf>) -> Result<(), failur
     sourceview5::init();
     let event_bus = EventBus::new_ref();
 
-    let session_presenter = SessionPresenter::new_ref(
-        &event_bus,
-        file_path,
-    )?;
+    let session_presenter = SessionPresenter::new_ref(&event_bus)?;
 
     settings::create_actions_entries(app, &session_presenter);
     app.set_accels_for_action("window.close", &["<Ctrl>Q"]);
 
     ApplicationView::new_ref(app, &session_presenter, &event_bus)?;
     session_presenter.borrow().init();
+
+    match file_path {
+        Some(file_path) => SessionPresenter::open_session(&session_presenter, &file_path),
+        None => SessionPresenter::open_recent_session(&session_presenter),
+    };
+
     Ok(())
 }
