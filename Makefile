@@ -21,7 +21,10 @@ dev: build_debug
 	RUST_BACKTRACE=FULL _build/debug/target/debug/graffophone
 
 gdb: build_debug
-	gdb _build/debug/target/debug/graffophone
+	RUST_BACKTRACE=FULL gdb _build/debug/target/debug/graffophone
+
+lldb: build_debug
+	RUST_BACKTRACE=FULL lldb _build/debug/target/debug/graffophone
 
 use: build_release
 	_build/release/target/release/graffophone
@@ -35,7 +38,7 @@ uninstall:
 clean:
 	cargo clean
 	rm -rf _build
-	
+
 # Optionally, remove all files/folders ignored by git as defined
 # in .gitignore (-X).
 #git clean -dfXq
